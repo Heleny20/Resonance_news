@@ -3,6 +3,7 @@ import json
 import urllib.request
 import xml.etree.ElementTree as ET
 import time
+import email.utils
 
 GEMINI_KEY = os.getenv("GEMINI_API_KEY")
 BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
@@ -18,7 +19,7 @@ def send_telegram(text):
         except Exception as err:
             print("Telegram Error:", err)
 
-# Получение реальных свежих мировых новостей из RSS Google News
+# Извлечение заголовков и точных дат их публикации из RSS Google News
 def get_fresh_news():
     rss_url = "https://news.google.com/rss?hl=ru&gl=RU&ceid=RU:ru"
     try:
@@ -29,7 +30,21 @@ def get_fresh_news():
         with urllib.request.urlopen(req, timeout=10) as resp:
             tree = ET.fromstring(resp.read())
             items = tree.findall('.//item')[:12]
-            headlines = [f"- {item.find('title').text}" for item in items if item.find('title') is not None]
+            headlines = []
+            for item in items:
+                title = item.find('title').text if item.find('title') is not None else ""
+                pub_date = item.find('pubDate').text if item.find('pubDate') is not None else ""
+                
+                # Форматирование даты в формат ДД.ММ.ГГГГ
+                date_str = ""
+                if pub_date:
+                    try:
+                        dt = email.utils.parsedate_to_datetime(pub_date)
+                        date_str = dt.strftime("%d.%m.%Y")
+                    except Exception:
+                        date_str = ""
+                
+                headlines.append(f"- [Дата: {date_str}] {title}")
             return "\n".join(headlines)
     except Exception as e:
         print("RSS Fetch Warning:", e)
@@ -41,7 +56,7 @@ if not GEMINI_KEY or not BOT_TOKEN or not CHAT_ID:
 
 fresh_headlines = get_fresh_news()
 
-prompt = f"""Вот реальные свежие заголовки новостей на сегодня:
+prompt = f"""Вот реальные свежие заголовки новостей на сегодня с точными датами их публикации:
 {fresh_headlines}
 
 Выбери из них 5 самых значимых мировых событий с неопределенным исходом, результаты которых станут известны в ближайшие 1-4 недели.
@@ -49,11 +64,12 @@ prompt = f"""Вот реальные свежие заголовки новос�
 ТРЕБОВАНИЯ К ФОРМАТУ:
 1. Текст должен быть сжатым и вмещаться в одно сообщение Telegram.
 2. Не используй Markdown-символы (*, #, _).
-3. Обязательно указывай ожидаемую дату или четкие временные рамки исхода (1-4 недели).
+3. Обязательно указывай дату публикации новости и ожидаемый срок исхода.
 
 Структура для каждого из 5 событий:
 📌 Событие: (название и суть)
-🗓 Срок исхода: (конкретная дата или период)
+📅 Дата новости: (дата публикации новости из предоставленного списка в формате ДД.ММ.ГГГГ)
+🗓 Срок исхода: (конкретная дата или период наступления результатов)
 🔮 Исходы: Вариант А / Вариант Б
 📊 Вероятность: % vs % (одна фраза короткого анализа)
 """
@@ -61,7 +77,7 @@ prompt = f"""Вот реальные свежие заголовки новос�
 url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key={GEMINI_KEY}"
 payload = {"contents": [{"parts": [{"text": prompt}]}]}
 
-# Повторные попытки при времeнных сбоях API
+# Повторные попытки при временных сбоях API
 max_retries = 3
 for attempt in range(max_retries):
     try:
