@@ -18,7 +18,7 @@ def send_telegram(text):
         except Exception as err:
             print("Telegram Error:", err)
 
-# Получение свежих мировых новостей из RSS Google News
+# Получение реальных свежих мировых новостей из RSS Google News
 def get_fresh_news():
     rss_url = "https://news.google.com/rss?hl=ru&gl=RU&ceid=RU:ru"
     try:
@@ -28,7 +28,7 @@ def get_fresh_news():
         )
         with urllib.request.urlopen(req, timeout=10) as resp:
             tree = ET.fromstring(resp.read())
-            items = tree.findall('.//item')[:10]
+            items = tree.findall('.//item')[:12]
             headlines = [f"- {item.find('title').text}" for item in items if item.find('title') is not None]
             return "\n".join(headlines)
     except Exception as e:
@@ -63,7 +63,8 @@ prompt = f"""Вот реальные свежие заголовки новос�
 🃏 Вопрос для МАК: (глубокий вопрос, вытекающий из метафоры этой новости)
 """
 
-url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_KEY}"
+# Актуальный endpoint модели gemini-3.6-flash
+url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key={GEMINI_KEY}"
 payload = {"contents": [{"parts": [{"text": prompt}]}]}
 
 # Повторные попытки при 503 / 429
