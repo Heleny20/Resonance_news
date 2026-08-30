@@ -31,8 +31,8 @@ prompt = (
     "Пиши простым текстом без Markdown-символов (*, #, _)."
 )
 
-# Актуальная модель Gemini
-url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_KEY}"
+# Вызов актуальной модели Gemini 3.6 Flash
+url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key={GEMINI_KEY}"
 payload = {"contents": [{"parts": [{"text": prompt}]}]}
 
 try:
