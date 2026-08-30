@@ -32,13 +32,17 @@ try:
     data = res.json()
     
     if "error" in data:
-        send_tg(f"⚠️ Ошибка Gemini API: {data['error'].get('message')}")
-    elif "candidates" in data and data["candidates"]:
-        parts = data["candidates"][0]["content"]["parts"]
-        text = "".join([p.get("text", "") for p in parts if "text" in p])
-        send_tg(text if text else "API вернул пустой текст.")
+        send_tg(f"⚠️ Ошибка Gemini API:\n{data['error'].get('message')}")
+    elif "candidates" in data and len(data["candidates"]) > 0:
+        candidate = data["candidates"][0]
+        if "content" in candidate and "parts" in candidate["content"]:
+            parts = candidate["content"]["parts"]
+            text = "".join([p.get("text", "") for p in parts if "text" in p])
+            send_tg(text if text else "API вернул пустой ответ.")
+        else:
+            send_tg(f"⚠️ Ответ заблокирован фильтром: {candidate.get('finishReason')}")
     else:
-        send_tg(f"⚠️ Необычный ответ от API: {data}")
+        send_tg(f"⚠️ Ошибка ответа API:\n{str(data)[:500]}")
 
 except Exception as e:
-    send_tg(f"⚠️ Системная ошибка: {e}")
+    send_tg(f"⚠️ Ошибка скрипта: {e}")
