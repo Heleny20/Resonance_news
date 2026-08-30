@@ -15,39 +15,41 @@ def send_telegram(text):
         data = json.dumps({"chat_id": CHAT_ID, "text": chunk}).encode("utf-8")
         req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
         try:
-            urllib.request.urlopen(req)
+            urllib.request.urlopen(req, timeout=15)
         except Exception as err:
             print("Telegram Error:", err)
 
 # Извлечение мировых новостей за ПОСЛЕДНИЕ 7 ДНЕЙ из Google News RSS
 def get_fresh_news():
     rss_url = "https://news.google.com/rss/search?q=when:7d&hl=ru&gl=RU&ceid=RU:ru"
-    try:
-        req = urllib.request.Request(
-            rss_url, 
-            headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
-        )
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            tree = ET.fromstring(resp.read())
-            items = tree.findall('.//item')[:30]
-            headlines = []
-            for item in items:
-                title = item.find('title').text if item.find('title') is not None else ""
-                pub_date = item.find('pubDate').text if item.find('pubDate') is not None else ""
-                
-                date_str = ""
-                if pub_date:
-                    try:
-                        dt = email.utils.parsedate_to_datetime(pub_date)
-                        date_str = dt.strftime("%d.%m.%Y")
-                    except Exception:
-                        date_str = ""
-                
-                headlines.append(f"- [Дата: {date_str}] {title}")
-            return "\n".join(headlines)
-    except Exception as e:
-        print("RSS Fetch Warning:", e)
-        return ""
+    for attempt in range(2):
+        try:
+            req = urllib.request.Request(
+                rss_url, 
+                headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
+            )
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                tree = ET.fromstring(resp.read())
+                items = tree.findall('.//item')[:30]
+                headlines = []
+                for item in items:
+                    title = item.find('title').text if item.find('title') is not None else ""
+                    pub_date = item.find('pubDate').text if item.find('pubDate') is not None else ""
+                    
+                    date_str = ""
+                    if pub_date:
+                        try:
+                            dt = email.utils.parsedate_to_datetime(pub_date)
+                            date_str = dt.strftime("%d.%m.%Y")
+                        except Exception:
+                            date_str = ""
+                    
+                    headlines.append(f"- [Дата: {date_str}] {title}")
+                return "\n".join(headlines)
+        except Exception as e:
+            print(f"RSS Attempt {attempt + 1} Warning:", e)
+            time.sleep(2)
+    return ""
 
 if not GEMINI_KEY or not BOT_TOKEN or not CHAT_ID:
     send_telegram("⚠️ Не найдены секретные ключи в GitHub Secrets!")
@@ -84,7 +86,8 @@ for attempt in range(max_retries):
         req_data = json.dumps(payload).encode("utf-8")
         req = urllib.request.Request(url, data=req_data, headers={"Content-Type": "application/json"})
         
-        with urllib.request.urlopen(req, timeout=30) as response:
+        # Увеличен таймаут до 60 секунд для ответа от Gemini
+        with urllib.request.urlopen(req, timeout=60) as response:
             res_body = json.loads(response.read().decode("utf-8"))
             
             if "candidates" in res_body and len(res_body["candidates"]) > 0:
@@ -104,5 +107,8 @@ for attempt in range(max_retries):
         send_telegram(f"⚠️ Ошибка HTTP {e.code}:\n{err_text}")
         break
     except Exception as e:
+        if attempt < max_retries - 1:
+            time.sleep(5)
+            continue
         send_telegram(f"⚠️ Ошибка скрипта: {e}")
         break
