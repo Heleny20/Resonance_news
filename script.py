@@ -9,13 +9,13 @@ prompt = (
     "Найди 5 актуальных мировых новостей за последнюю неделю с неопределенным исходом "
     "(выборы, геополитика, космос, забастовки в Израиле и мире), результаты которых станут известны в течение 1-4 недель.\n"
     "Формат для каждого события:\n"
-    "1. 📌 **Событие и сроки**\n"
-    "2. 🔮 **Возможные исходы (Сценарий А / Б)**\n"
-    "3. 📊 **Вероятности в % и краткий анализ**\n"
-    "4. 🃏 **Идея вопроса для МАК/карт**"
+    "1. Событие и сроки\n"
+    "2. Возможные исходы (Сценарий А / Б)\n"
+    "3. Вероятности в % и краткий анализ\n"
+    "4. Идея вопроса для МАК/карт\n\n"
+    "Не используй сложную разметку."
 )
 
-# Запрос к Gemini API с включенным веб-поиском
 url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_KEY}"
 payload = {
     "contents": [{"parts": [{"text": prompt}]}],
@@ -23,17 +23,22 @@ payload = {
 }
 
 try:
-    response = requests.post(url, json=payload).json()
-    text = response["candidates"][0]["content"]["parts"][0]["text"]
+    response = requests.post(url, json=payload)
+    response.raise_for_status()
+    data = response.json()
     
-    # Отправка в Telegram (разбиваем, если сообщение длинное)
+    text = data["candidates"][0]["content"]["parts"][0]["text"]
+    print("Успешно получен ответ от Gemini!")
+    
+    # Отправка в Telegram
     for chunk in [text[i:i+4000] for i in range(0, len(text), 4000)]:
-        requests.post(
+        tg_res = requests.post(
             f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
-            json={"chat_id": CHAT_ID, "text": chunk, "parse_mode": "Markdown"}
+            json={"chat_id": CHAT_ID, "text": chunk}
         )
+        print("Статус Telegram:", tg_res.status_code, tg_res.text)
+        tg_res.raise_for_status()
+
 except Exception as e:
-    requests.post(
-        f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
-        json={"chat_id": CHAT_ID, "text": f"Ошибка генерации дайджеста: {e}"}
-    )
+    print(f"Ошибка: {e}")
+    raise e
