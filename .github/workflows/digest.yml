@@ -2,9 +2,8 @@ name: Weekly Prediction Digest
 
 on:
   schedule:
-    # Запуск каждый понедельник в 07:00 UTC (10:00 по МСК/Израилю)
     - cron: '0 7 * * 1'
-  workflow_dispatch: # Позволяет запускать вручную кнопкой на GitHub
+  workflow_dispatch:
 
 jobs:
   run-digest:
@@ -19,7 +18,7 @@ jobs:
           python-version: '3.10'
 
       - name: Install dependencies
-        run: pip install requests
+        run: pip install requests google-genai
 
       - name: Execute script
         env:
