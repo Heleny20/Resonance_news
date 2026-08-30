@@ -19,9 +19,10 @@ def send_telegram(text):
         except Exception as err:
             print("Telegram Error:", err)
 
-# Извлечение заголовков и точных дат их публикации из RSS Google News
+# Извлечение мировых новостей за ПОСЛЕДНИЕ 7 ДНЕЙ из Google News RSS
 def get_fresh_news():
-    rss_url = "https://news.google.com/rss?hl=ru&gl=RU&ceid=RU:ru"
+    # Параметр when:7d заставляет Google выдавать новости за всю неделю
+    rss_url = "https://news.google.com/rss/search?q=when:7d&hl=ru&gl=RU&ceid=RU:ru"
     try:
         req = urllib.request.Request(
             rss_url, 
@@ -29,13 +30,13 @@ def get_fresh_news():
         )
         with urllib.request.urlopen(req, timeout=10) as resp:
             tree = ET.fromstring(resp.read())
-            items = tree.findall('.//item')[:12]
+            # Берём 30 новостей за неделю, чтобы охватить разные дни
+            items = tree.findall('.//item')[:30]
             headlines = []
             for item in items:
                 title = item.find('title').text if item.find('title') is not None else ""
                 pub_date = item.find('pubDate').text if item.find('pubDate') is not None else ""
                 
-                # Форматирование даты в формат ДД.ММ.ГГГГ
                 date_str = ""
                 if pub_date:
                     try:
@@ -56,12 +57,13 @@ if not GEMINI_KEY or not BOT_TOKEN or not CHAT_ID:
 
 fresh_headlines = get_fresh_news()
 
-prompt = f"""Вот реальные свежие заголовки новостей на сегодня с точными датами их публикации:
+prompt = f"""Вот список новостей, опубликованных за прошедшую неделю:
 {fresh_headlines}
 
-Выбери из них 5 самых значимых мировых событий с неопределенным исходом, результаты которых станут известны в ближайшие 2 недели.
+Проанализируй весь список и выбери 5 самых главных мировых событий прошедшей недели с неопределенным исходом, результаты которых станут известны в ближайшие 2 недели.
 Темы: геополитика, космос, выборы, технологии и культура. Делай упор на событиях в Ближнем Востоке, США, странах ЕС, Украине.
 Исключи новости про катастрофы, криминал, спорт и локальные происшествия. 
+
 ТРЕБОВАНИЯ К ФОРМАТУ:
 1. Текст должен быть сжатым и вмещаться в одно сообщение Telegram.
 2. Не используй Markdown-символы (*, #, _).
@@ -83,7 +85,7 @@ max_retries = 3
 for attempt in range(max_retries):
     try:
         req_data = json.dumps(payload).encode("utf-8")
-        req = urllib.request.Request(url, data=req_data, headers={"Content-Type": "application/json"})
+        req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
         
         with urllib.request.urlopen(req, timeout=30) as response:
             res_body = json.loads(response.read().decode("utf-8"))
