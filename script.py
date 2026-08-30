@@ -19,9 +19,9 @@ def send_telegram(text):
         except Exception as err:
             print("Telegram Error:", err)
 
-# Извлечение мировых новостей за ПОСЛЕДНИЕ 7 ДНЕЙ из Google News RSS
+# Извлечение только СВЕЖИХ мировых новостей из основной RSS-ленты
 def get_fresh_news():
-    rss_url = "https://news.google.com/rss/search?q=when:7d&hl=ru&gl=RU&ceid=RU:ru"
+    rss_url = "https://news.google.com/rss?hl=ru&gl=RU&ceid=RU:ru"
     for attempt in range(2):
         try:
             req = urllib.request.Request(
@@ -57,10 +57,10 @@ if not GEMINI_KEY or not BOT_TOKEN or not CHAT_ID:
 
 fresh_headlines = get_fresh_news()
 
-prompt = f"""Вот список новостей, опубликованных за прошедшую неделю:
+prompt = f"""Вот список свежих мировых новостей за последнее время:
 {fresh_headlines}
 
-Проанализируй весь список и выбери 5 самых главных мировых событий прошедшей недели с неопределенным исходом, результаты которых станут известны в ближайшие 2 недели.
+Проанализируй весь список и выбери 5 самых главных мировых событий с неопределенным исходом, результаты которых станут известны в ближайшие 2 недели.
 Темы: геополитика, космос, выборы, технологии и культура. Делай упор на событиях в Ближнем Востоке, США, странах ЕС, Украине.
 Исключи новости про катастрофы, криминал, спорт и локальные происшествия. 
 
@@ -86,7 +86,6 @@ for attempt in range(max_retries):
         req_data = json.dumps(payload).encode("utf-8")
         req = urllib.request.Request(url, data=req_data, headers={"Content-Type": "application/json"})
         
-        # Увеличен таймаут до 60 секунд для ответа от Gemini
         with urllib.request.urlopen(req, timeout=60) as response:
             res_body = json.loads(response.read().decode("utf-8"))
             
