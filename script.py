@@ -21,7 +21,6 @@ def send_telegram(text):
 
 # Извлечение мировых новостей за ПОСЛЕДНИЕ 7 ДНЕЙ из Google News RSS
 def get_fresh_news():
-    # Параметр when:7d заставляет Google выдавать новости за всю неделю
     rss_url = "https://news.google.com/rss/search?q=when:7d&hl=ru&gl=RU&ceid=RU:ru"
     try:
         req = urllib.request.Request(
@@ -30,7 +29,6 @@ def get_fresh_news():
         )
         with urllib.request.urlopen(req, timeout=10) as resp:
             tree = ET.fromstring(resp.read())
-            # Берём 30 новостей за неделю, чтобы охватить разные дни
             items = tree.findall('.//item')[:30]
             headlines = []
             for item in items:
@@ -80,12 +78,11 @@ prompt = f"""Вот список новостей, опубликованных 
 url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key={GEMINI_KEY}"
 payload = {"contents": [{"parts": [{"text": prompt}]}]}
 
-# Повторные попытки при временных сбоях API
 max_retries = 3
 for attempt in range(max_retries):
     try:
         req_data = json.dumps(payload).encode("utf-8")
-        req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
+        req = urllib.request.Request(url, data=req_data, headers={"Content-Type": "application/json"})
         
         with urllib.request.urlopen(req, timeout=30) as response:
             res_body = json.loads(response.read().decode("utf-8"))
