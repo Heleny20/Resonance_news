@@ -8,7 +8,7 @@ CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 
 def send_telegram(text):
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
-    for chunk in [text[i:i+3000] for i in range(0, len(text), 3000)]:
+    for chunk in [text[i:i+3900] for i in range(0, len(text), 3900)]:
         data = json.dumps({"chat_id": CHAT_ID, "text": chunk}).encode("utf-8")
         req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
         try:
@@ -21,19 +21,23 @@ if not GEMINI_KEY or not BOT_TOKEN or not CHAT_ID:
     exit(1)
 
 prompt = (
-    "Найди 5 актуальных мировых новостей за последнюю неделю с неопределенным исходом "
-    "(выборы, геополитика, космос, забастовки в Израиле и мире), результаты которых станут известны в течение 1-4 недель.\n"
-    "Формат для каждого события:\n"
-    "1. Событие и сроки\n"
-    "2. Возможные исходы (Сценарий А / Б)\n"
-    "3. Вероятности в % и краткий анализ\n"
-    "4. Идея вопроса для МАК/карт\n\n"
-    "Пиши простым текстом без Markdown-символов (*, #, _)."
+    "Используй веб-поиск. Найди 5 СВЕЖИХ мировых новостей за последнюю неделю с неопределенным исходом, "
+    "результаты которых станут известны в ближайшие 1-4 недели (выборы, геополитика, космос, забастовки в Израиле и мире).\n\n"
+    "ТРЕБОВАНИЕ К ФОРМАТУ: Пиши максимально кратко, ёмко и без воды, чтобы весь текст вместился в одно сообщение Telegram.\n"
+    "Не используй Markdown-символы (*, #, _).\n\n"
+    "Для каждого события соблюдай следующую структуру:\n"
+    "📌 Событие: (название и дата исхода)\n"
+    "🔮 Исходы: Вариант А / Вариант Б\n"
+    "📊 Вероятность: % vs % (одна фраза анализа)\n"
+    "🃏 Вопрос для МАК: (1 короткий вопрос)\n"
 )
 
-# Вызов актуальной модели Gemini 3.6 Flash
+# Включаем модуль веб-поиска (googleSearch) для получения свежих новостей
 url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key={GEMINI_KEY}"
-payload = {"contents": [{"parts": [{"text": prompt}]}]}
+payload = {
+    "contents": [{"parts": [{"text": prompt}]}],
+    "tools": [{"googleSearch": {}}]
+}
 
 try:
     req_data = json.dumps(payload).encode("utf-8")
