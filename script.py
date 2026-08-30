@@ -17,7 +17,7 @@ def send_telegram(text):
             print("Telegram Error:", err)
 
 if not GEMINI_KEY or not BOT_TOKEN or not CHAT_ID:
-    send_telegram("🚀 НОВЫЙ СКРИПТ: Не найдены секретные ключи в GitHub Secrets!")
+    send_telegram("⚠️ Не найдены секретные ключи в GitHub Secrets!")
     exit(1)
 
 prompt = (
@@ -31,7 +31,8 @@ prompt = (
     "Пиши простым текстом без Markdown-символов (*, #, _)."
 )
 
-url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={GEMINI_KEY}"
+# Актуальная модель Gemini
+url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_KEY}"
 payload = {"contents": [{"parts": [{"text": prompt}]}]}
 
 try:
@@ -44,12 +45,12 @@ try:
         if "candidates" in res_body and len(res_body["candidates"]) > 0:
             parts = res_body["candidates"][0].get("content", {}).get("parts", [])
             text = "".join([p.get("text", "") for p in parts if "text" in p])
-            send_telegram(f"✅ УСПЕХ! ДАЙДЖЕСТ ПОЛУЧЕН:\n\n{text}")
+            send_telegram(f"🔮 ЕЖЕНЕДЕЛЬНЫЙ ДАЙДЖЕСТ ДЛЯ МАК:\n\n{text}")
         else:
-            send_telegram(f"🚀 НОВЫЙ СКРИПТ: Ответ от API без candidates:\n{res_body}")
+            send_telegram(f"⚠️ Ответ от API без результатов: {res_body}")
 
 except urllib.error.HTTPError as e:
     err_text = e.read().decode('utf-8')
-    send_telegram(f"🚀 НОВЫЙ СКРИПТ (Ошибка HTTP {e.code}):\n{err_text}")
+    send_telegram(f"⚠️ Ошибка HTTP {e.code}:\n{err_text}")
 except Exception as e:
-    send_telegram(f"🚀 НОВЫЙ СКРИПТ (Ошибка): {e}")
+    send_telegram(f"⚠️ Ошибка скрипта: {e}")
