@@ -1,0 +1,29 @@
+name: Weekly Prediction Digest
+
+on:
+  schedule:
+    # Запуск каждый понедельник в 07:00 UTC (10:00 по МСК/Израилю)
+    - cron: '0 7 * * 1'
+  workflow_dispatch: # Позволяет запускать вручную кнопкой на GitHub
+
+jobs:
+  run-digest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Execute script
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python script.py
