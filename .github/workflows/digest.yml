@@ -2,7 +2,7 @@ name: Weekly Prediction Digest
 
 on:
   schedule:
-    - cron: '0 7 * * 1'
+    - cron: '0 3 * * *'
   workflow_dispatch:
 
 jobs:
