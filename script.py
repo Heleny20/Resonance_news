@@ -92,7 +92,7 @@ for attempt in range(max_retries):
             if "candidates" in res_body and len(res_body["candidates"]) > 0:
                 parts = res_body["candidates"][0].get("content", {}).get("parts", [])
                 text = "".join([p.get("text", "") for p in parts if "text" in p])
-                send_telegram(f"🔮 ЕЖЕНЕДЕЛЬНЫЙ ДАЙДЖЕСТ СОБЫТИЙ:\n\n{text}")
+                send_telegram(f"🔮 ЕЖЕДНЕВНЫЙ ДАЙДЖЕСТ СОБЫТИЙ:\n\n{text}")
                 break
             else:
                 send_telegram(f"⚠️ Ошибка ответа API: {res_body}")
