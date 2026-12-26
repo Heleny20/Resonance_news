@@ -38,6 +38,11 @@ def get_fresh_news():
         "https://news.google.com/rss?hl=ru&gl=UA&ceid=UA:ru",
         # или израильская лента на иврите/английском:
         "https://news.google.com/rss?hl=en-IL&gl=IL&ceid=IL:en",
+        "https://www.sciencedaily.com/rss/top.xml",
+        "https://phys.org/rss-feed/",
+        "https://www.technologyreview.com/feed/",
+        "https://www.timesofisrael.com/feed/",
+        "https://news.google.com/rss/search?q=(NASA+OR+AI+OR+archaeology+OR+psychology+OR+ethics)+when:3d&hl=en-US&gl=US&ceid=US:en",
     ]
     headlines = []
     for rss_url in rss_urls:
@@ -102,7 +107,7 @@ prompt = f"""Сегодняшняя дата: {today_str}.
 ⚖️ Точка выбора / развилка: (какое решение или поворот сейчас решается)
 🔮 Исходы: Вариант А / Вариант Б
 📊 Вероятность: % vs % (одна фраза, почему баланс именно такой)
-🎯 Зацепка для практики: (одна короткая фраза — о какой человеческой или управленческой дилемме здесь можно спросить карты)
+
 """
 
 payload = {"contents": [{"parts": [{"text": prompt}]}]}
