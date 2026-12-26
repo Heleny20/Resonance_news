@@ -39,7 +39,7 @@ def get_fresh_news():
         # или израильская лента на иврите/английском:
         "https://news.google.com/rss?hl=en-IL&gl=IL&ceid=IL:en",
     ]
-    headlines = []
+headlines = []
     for rss_url in rss_urls:
         for attempt in range(2):
             try:
