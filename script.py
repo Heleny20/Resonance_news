@@ -32,9 +32,12 @@ def send_telegram(text):
             print("Telegram Error:", err)
 
 def get_fresh_news():
-    rss_urls = [
-        "https://news.google.com/rss?hl=ru&gl=RU&ceid=RU:ru",
-        "https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en",
+        rss_urls = [
+        "https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en",  # США / международные
+        "https://news.google.com/rss?hl=en-GB&gl=GB&ceid=GB:en",  # Великобритания / Европа
+        "https://news.google.com/rss?hl=ru&gl=UA&ceid=UA:ru",     # если нужен русский язык, но не РФ
+        # или израильская лента на иврите/английском:
+        "https://news.google.com/rss?hl=en-IL&gl=IL&ceid=IL:en",
     ]
     headlines = []
     for rss_url in rss_urls:
